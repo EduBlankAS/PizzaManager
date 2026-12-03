@@ -1,7 +1,7 @@
 # PizzaManager
 
 Projeto acadêmico de Banco de Dados II — UNOESC, Ciência da Computação.
-Integrante: Eduardo Blank Arrais Silva (confirmar autoria antes de entregar).
+Integrante: Eduardo Blank Arrais Silva.
 
 Sistema local de gerenciamento de pedidos, cardápio, estoque de ingredientes e diárias de freelancers de uma pizzaria. Dados iniciais fictícios.
 
