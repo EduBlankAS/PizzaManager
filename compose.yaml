@@ -1,0 +1,44 @@
+services:
+  web:
+    build: .
+    ports:
+      - '127.0.0.1:8088:80'
+    volumes:
+      - ./public:/var/www/html
+      - ./src:/var/www/src
+    environment:
+      DB_HOST: db
+      DB_NAME: pizzamanager
+      DB_USER: pizza
+      DB_PASSWORD: ${DB_PASSWORD:-pizza_demo_local}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: pizzamanager
+      MYSQL_USER: pizza
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pizza_demo_local}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_demo_local}
+    volumes:
+      - pizza_data:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'mysql --protocol=TCP -h 127.0.0.1 -u pizza -p"$$MYSQL_PASSWORD" pizzamanager -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+  adminer:
+    image: adminer:4
+    ports:
+      - '127.0.0.1:8089:8080'
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pizza_data:
